@@ -54,6 +54,12 @@ namespace UIPooc.Services
         Task<IndexHistory> UpsertIndexHistoryAsync(IndexHistory indexHistory);
         Task<List<IndexHistory>> GetIndexHistoriesForDateRangeAsync(int holdingId, DateOnly startDate, DateOnly endDate);
 
+        // Flag operations
+        Task<List<Flags>> GetAllFlagsAsync();
+        Task<Flags?> GetFlagForEquityId(int equityId);
+        Task<Flags?> GetFlagForHoldingId(int holdingId);
+        Task<Flags> UpsertFlag(Flags flag);
+
         // Aggregation operations
         Task<decimal> GetTotalPortfolioValueAsync(int holdingId);
         Task<int> GetEquityCountAsync(int holdingId);

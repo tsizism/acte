@@ -395,6 +395,61 @@ namespace UIPooc.Services
 
         #endregion
 
+        #region Flag Operations
+
+        public async Task<List<Flags>> GetAllFlagsAsync()
+        {
+            return await _context.Flags
+                .AsNoTracking()
+                .Where(f => !f.IsDeleted)
+                .ToListAsync();
+        }
+
+        public async Task<Flags?> GetFlagForEquityId(int equityId)
+        {
+            return await _context.Flags
+                .AsNoTracking()
+                .FirstOrDefaultAsync(f => !f.IsDeleted && f.EntityType == FlagEntityType.Equity && f.EntityId == equityId);
+        }
+
+        public async Task<Flags?> GetFlagForHoldingId(int holdingId)
+        {
+            return await _context.Flags
+                .AsNoTracking()
+                .FirstOrDefaultAsync(f => !f.IsDeleted && f.EntityType == FlagEntityType.Holding && f.EntityId == holdingId);
+        }
+
+        public async Task<Flags> UpsertFlag(Flags flag)
+        {
+            var existing = await _context.Flags
+                .FirstOrDefaultAsync(f => f.FlagId == flag.FlagId && flag.FlagId != 0
+                    || f.EntityType == flag.EntityType && f.EntityId == flag.EntityId && !f.IsDeleted);
+
+            if (existing == null)
+            {
+                _context.Flags.Add(flag);
+            }
+            else
+            {
+                existing.FlagOn = flag.FlagOn;
+                existing.FlagDate = flag.FlagDate;
+                existing.FlagMax = flag.FlagMax;
+                existing.FlagMin = flag.FlagMin;
+                existing.DayPercentageThreshold = flag.DayPercentageThreshold;
+                existing.AllTimeHighLow = flag.AllTimeHighLow;
+                existing.MaxReminderDays = flag.MaxReminderDays;
+                existing.ReminderDays = flag.ReminderDays;
+                existing.FlagMessage = flag.FlagMessage;
+                existing.IsDeleted = flag.IsDeleted;
+                flag = existing;
+            }
+
+            await _context.SaveChangesAsync();
+            return flag;
+        }
+
+        #endregion
+
         #region Transaction Operations
 
         public async Task<Transaction?> GetTransactionByIdAsync(int transactionId)

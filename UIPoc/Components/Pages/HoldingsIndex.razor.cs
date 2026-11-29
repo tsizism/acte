@@ -21,6 +21,7 @@ public partial class HoldingsIndex
     private DialogService DialogService { get; set; } = default!;
 
     private List<Holding> _holdings = [];
+    private Dictionary<int, Flags> _holdingFlags = [];
     private IList<Holding>? _selectedHoldings;
     private bool _isLoading;
     private int _totalEquities;
@@ -38,6 +39,11 @@ public partial class HoldingsIndex
         try
         {
             _holdings = await ModelService.GetAllHoldingsAsync();
+
+            _holdingFlags = (await ModelService.GetAllFlagsAsync())
+                .Where(f => f.EntityType == FlagEntityType.Holding)
+                .GroupBy(f => f.EntityId)
+                .ToDictionary(g => g.Key, g => g.First());
             CalculateSummary();
         }
         catch (InvalidOperationException ex)
@@ -66,6 +72,9 @@ public partial class HoldingsIndex
             _isLoading = false;
         }
     }
+
+    private Flags? GetHoldingFlag(int holdingId) =>
+        _holdingFlags.TryGetValue(holdingId, out Flags? flag) ? flag : null;
 
     private void CalculateSummary()
     {
@@ -217,6 +226,136 @@ public partial class HoldingsIndex
         HoldingType.Blacklist => BadgeStyle.Danger,
         _ => BadgeStyle.Light
     };
+
+    private async Task OpenHoldingFlagSettingsDialog(Holding holding)
+    {
+        if (holding == null)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = "Holding is null. Cannot open flag settings dialog.",
+                Duration = 4000
+            });
+            return;
+        }
+
+        Flags? flag = GetHoldingFlag(holding.HoldingId);
+
+        var parameters = new Dictionary<string, object?>
+        {
+            { "FlagMinValue", flag != null ? (decimal?)flag.FlagMin : null },
+            { "FlagMaxValue", flag != null ? (decimal?)flag.FlagMax : null }
+        };
+
+        var result = await DialogService.OpenAsync<FlagSettingsDialog>(
+            $"Flag Settings - {holding.Name}",
+            parameters!,
+            new DialogOptions { Width = "500px", Height = "auto", Resizable = true, Draggable = true });
+
+        if (result is not ValueTuple<decimal?, decimal?> tuple)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Warning,
+                Summary = "Warning",
+                Detail = "Invalid flag settings returned from dialog.",
+                Duration = 4000
+            });
+            return;
+        }
+
+        if (flag == null)
+        {
+            flag = new Flags
+            {
+                EntityId = holding.HoldingId,
+                EntityType = FlagEntityType.Holding,
+                FlagDate = DateOnly.FromDateTime(DateTime.Today),
+                DayPercentageThreshold = 5,
+                AllTimeHighLow = true,
+                MaxReminderDays = 5,
+                ReminderDays = 5,
+                FlagMessage = "New flag",
+            };
+        }
+        flag.FlagMin = (float)(tuple.Item1 ?? 0);
+        flag.FlagMax = (float)(tuple.Item2 ?? 0);
+
+        var confirmed = await DialogService.Confirm(
+                $"Save flag settings for '{holding.Name}'?\n\n" +
+                $"FlagId: {flag.FlagId}\n" +
+                $"EntityId: {flag.EntityId}\n" +
+                $"EntityType: {flag .EntityType}\n" +
+                $"FlagOn: {tuple.Item1.HasValue || tuple.Item2.HasValue}\n" +
+                $"FlagDate: {flag.FlagDate:yyyy-MM-dd}\n" +
+                $"FlagMax: {(float)(tuple.Item2 ?? 0):N2}\n" +
+                $"FlagMin: {(float)(tuple.Item1 ?? 0):N2}\n" +
+                $"DayPercentageThreshold: {flag.DayPercentageThreshold}\n" +
+                $"AllTimeHighLow: {flag.AllTimeHighLow}\n" +
+                $"MaxReminderDays: {flag.MaxReminderDays}\n" +
+                $"ReminderDays: {flag.ReminderDays}\n" +
+                $"FlagMessage: {flag.FlagMessage}\n" +
+                $"IsDeleted: {flag.IsDeleted}",
+                "Confirm Flag Settings",
+                new ConfirmOptions
+                {
+                    OkButtonText = "Save",
+                    CancelButtonText = "Cancel",
+                    Width = "400px",
+                    Style = "white-space: pre-line;"
+                });
+
+        if (confirmed != true)
+        {
+            return;
+        }
+        await SaveHoldingFlagSettings(holding, flag!, tuple.Item1, tuple.Item2);
+    }
+
+    private async Task SaveHoldingFlagSettings(Holding holding, Flags flag, decimal? flagMin, decimal? flagMax)
+    {
+        try
+        {
+            //flag ??= new Flags
+            //{
+            //    EntityId = holding.HoldingId,
+            //    EntityType = FlagEntityType.Holding,
+            //    FlagDate = DateOnly.FromDateTime(DateTime.Today),
+            //    DayPercentageThreshold = 5,
+            //    AllTimeHighLow = true,
+            //    MaxReminderDays = 5,
+            //    ReminderDays = 5,
+            //    FlagMessage = "New flag",
+            //};
+
+            flag.FlagMin = (float)(flagMin ?? 0);
+            flag.FlagMax = (float)(flagMax ?? 0);
+            flag.FlagOn = flagMin.HasValue || flagMax.HasValue;
+
+            var saved = await ModelService.UpsertFlag(flag);
+            _holdingFlags[holding.HoldingId] = saved;
+
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Success",
+                Detail = $"Flag settings updated for '{holding.Name}': Min = {flagMin?.ToString("N2") ?? "N/A"}, Max = {flagMax?.ToString("N2") ?? "N/A"}",
+                Duration = 3000
+            });
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = $"Failed to update flag settings: {ex.Message}",
+                Duration = 4000
+            });
+        }
+    }
 
     private async Task OpenFlagSettingsDialog(Holding holding)
     {

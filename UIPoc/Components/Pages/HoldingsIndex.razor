@@ -82,9 +82,17 @@
                     </Template>
                 </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="Holding" Property="FlagMaxIndex" Title="Flag Max" Width="110px" FormatString="{0:N2}" TextAlign="TextAlign.Right" />
+                <RadzenDataGridColumn TItem="Holding" Title="Flag Max" Width="110px" TextAlign="TextAlign.Right" Sortable="false" Filterable="false">
+                    <Template Context="holding">
+                        @(GetHoldingFlag(holding.HoldingId) is { } flag ? flag.FlagMax.ToString("N2") : "")
+                    </Template>
+                </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="Holding" Property="FlagMinIndex" Title="Flag Min" Width="110px" FormatString="{0:N2}" TextAlign="TextAlign.Right" />
+                <RadzenDataGridColumn TItem="Holding" Title="Flag Min" Width="110px" TextAlign="TextAlign.Right" Sortable="false" Filterable="false">
+                    <Template Context="holding">
+                        @(GetHoldingFlag(holding.HoldingId) is { } flag ? flag.FlagMin.ToString("N2") : "")
+                    </Template>
+                </RadzenDataGridColumn>
 
                 <RadzenDataGridColumn TItem="Holding" Property="CreatedAt" Title="Created" Width="140px" FormatString="{0:yy-MM-dd HH:mm}" />
 
@@ -109,7 +117,7 @@
                                      title="View Transactions" 
                                      Style="margin-right: 0.25rem" />
                         <RadzenButton Icon="flag" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
-                                     Click="@(() => OpenFlagSettingsDialog(holding))"
+                                     Click="@(() => OpenHoldingFlagSettingsDialog(holding))"
                                      title="Set Flag Min/Max" 
                                      Style="margin-right: 0.25rem" />
                         <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"

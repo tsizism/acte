@@ -24,6 +24,7 @@ namespace UIPooc.Data
         public DbSet<IndexHistory> IndexHistories { get; set; }
         public DbSet<AIKnowledgeItem> AIKnowledgeItems { get; set; }
         public DbSet<ChatbotMessage> ChatbotMessages { get; set; }
+        public DbSet<Flags> Flags { get; set; }
 
         //protected override void Seed(ModelBuilder modelBuilder)
         //{
@@ -50,7 +51,36 @@ namespace UIPooc.Data
             ConfigureIndexHistory(modelBuilder);
             ConfigureAIKnowledgeItem(modelBuilder);
             ConfigureChatbotMessage(modelBuilder);
+            ConfigureFlagInfo(modelBuilder);
             ConfigureRelationships(modelBuilder);
+        }
+
+        private void ConfigureFlagInfo(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Flags>(entity =>
+            {
+                entity.ToTable("Flags");
+
+                entity.HasKey(e => e.FlagId);
+                entity.HasIndex(e => e.EntityId);
+
+                entity.Property(e => e.FlagId).IsRequired();
+                entity.Property(e => e.EntityType).IsRequired();
+                entity.Property(e => e.EntityId).IsRequired();
+                entity.Property(e => e.FlagOn).IsRequired();
+                entity.Property(e => e.FlagDate).IsRequired();
+                entity.Property(e => e.FlagMax).IsRequired();
+                entity.Property(e => e.FlagMin).IsRequired();
+                entity.Property(e => e.DayPercentageThreshold).IsRequired();
+                entity.Property(e => e.AllTimeHighLow).IsRequired();
+                entity.Property(e => e.MaxReminderDays).IsRequired();
+                entity.Property(e => e.ReminderDays).IsRequired();
+                entity.Property(e => e.IsDeleted).IsRequired();
+
+                entity.Property(e => e.FlagMessage)
+                    .IsRequired()
+                    .HasMaxLength(255);
+            });
         }
 
         private void ConfigureChatbotMessage(ModelBuilder modelBuilder)
@@ -124,6 +154,9 @@ namespace UIPooc.Data
                     .IsRequired();
 
                 entity.Property(e => e.EstimatedDurationSec)
+                    .IsRequired();
+
+                entity.Property(e => e.IsDeleted)
                     .IsRequired();
 
                 entity.HasIndex(e => e.Title);

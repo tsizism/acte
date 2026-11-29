@@ -102,6 +102,9 @@ namespace UIPooc.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Model")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -306,6 +309,59 @@ namespace UIPooc.Migrations
                         .IsUnique();
 
                     b.ToTable("EquityMarkets");
+                });
+
+            modelBuilder.Entity("UIPooc.Models.Flags", b =>
+                {
+                    b.Property<int>("FlagId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FlagId"));
+
+                    b.Property<bool>("AllTimeHighLow")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("DayPercentageThreshold")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EntityId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EntityType")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("FlagDate")
+                        .HasColumnType("date");
+
+                    b.Property<float>("FlagMax")
+                        .HasColumnType("real");
+
+                    b.Property<string>("FlagMessage")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<float>("FlagMin")
+                        .HasColumnType("real");
+
+                    b.Property<bool>("FlagOn")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MaxReminderDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReminderDays")
+                        .HasColumnType("int");
+
+                    b.HasKey("FlagId");
+
+                    b.HasIndex("EntityId");
+
+                    b.ToTable("Flags", (string)null);
                 });
 
             modelBuilder.Entity("UIPooc.Models.Holding", b =>

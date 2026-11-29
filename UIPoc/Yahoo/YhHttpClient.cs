@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text.Json;
@@ -5,8 +6,18 @@ using UIPooc.Services;
 using static UIPooc.Yahoo.YhStockPriceInfo;
 
 
+
+///
+//Finance
+//YH Finance Complete
+//This API helps you to query stocks, quotes, movers and other financial summary.
+//By Pinto Studio
+//Updated 4 weeks ago
+
+
 // Poprtal API for Yahoo Finance data, including stock quotes, historical data, and market insights.
 // https://rapidapi.com/belchiorarkad-FqvHs2EDOtP/api/yh-finance-complete
+
 
 // https://rapidapi.com/belchiorarkad-FqvHs2EDOtP/api/yh-finance-complete/playground/apiendpoint_e40c1e4d-f29b-4041-b947-18bb42f3458b
 // curl --request GET --url https://yh-finance-complete.p.rapidapi.com/insights  --header 'x-rapidapi-host: yh-finance-complete.p.rapidapi.com' --header 'x-rapidapi-key: 9b405718ddmsh954d4191ebcf658p148c17jsn58521162b98'
