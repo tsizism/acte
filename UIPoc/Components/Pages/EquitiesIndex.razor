@@ -760,21 +760,12 @@
         if (_selectedHolding == null)
             return;
 
-        // Initialize the values from the current holding
-        this._flagMinValue = _selectedHolding.FlagMinIndex;
-        this._flagMaxValue = _selectedHolding.FlagMaxIndex;
+        // Initialize the values from the holding's flag
+        var flag = (await ModelService.GetAllFlagsAsync())
+            .FirstOrDefault(f => f.EntityType == FlagEntityType.Holding && f.EntityId == _selectedHolding.HoldingId);
 
-        if (_flagMinValue == null || _flagMaxValue == null)
-        {
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = "Error",
-                Detail = "FlagMinIndex or FlagMaxIndex is null. Cannot open flag settings dialog.",
-                Duration = 4000
-            });
-            return;
-        }
+        this._flagMinValue = flag != null ? (decimal?)flag.FlagMin : null;
+        this._flagMaxValue = flag != null ? (decimal?)flag.FlagMax : null;
 
         var dict = new Dictionary<string, object?>
             {
@@ -789,21 +780,29 @@
 
         if (result is ValueTuple<decimal?, decimal?> tuple)
         {
-            await SaveFlagSettings(tuple.Item1, tuple.Item2);
+            await SaveFlagSettings(flag, tuple.Item1, tuple.Item2);
         }
     }
 
-    private async Task SaveFlagSettings(decimal? flagMinIndex, decimal? flagMaxIndex)
+    private async Task SaveFlagSettings(Flags? flag, decimal? flagMinIndex, decimal? flagMaxIndex)
     {
         if (_selectedHolding == null)
             return;
 
         try
         {
-            _selectedHolding.FlagMinIndex = flagMinIndex;
-            _selectedHolding.FlagMaxIndex = flagMaxIndex;
+            flag ??= new Flags
+            {
+                EntityId = _selectedHolding.HoldingId,
+                EntityType = FlagEntityType.Holding,
+                FlagDate = DateOnly.FromDateTime(DateTime.Today)
+            };
 
-            await ModelService.UpdateHoldingAsync(_selectedHolding);
+            flag.FlagMin = (float)(flagMinIndex ?? 0);
+            flag.FlagMax = (float)(flagMaxIndex ?? 0);
+            flag.FlagOn = flagMinIndex.HasValue || flagMaxIndex.HasValue;
+
+            await ModelService.UpsertFlag(flag);
 
             NotificationService.Notify(new NotificationMessage
             {
