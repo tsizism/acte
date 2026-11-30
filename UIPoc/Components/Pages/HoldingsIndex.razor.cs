@@ -318,21 +318,8 @@ public partial class HoldingsIndex
     {
         try
         {
-            //flag ??= new Flags
-            //{
-            //    EntityId = holding.HoldingId,
-            //    EntityType = FlagEntityType.Holding,
-            //    FlagDate = DateOnly.FromDateTime(DateTime.Today),
-            //    DayPercentageThreshold = 5,
-            //    AllTimeHighLow = true,
-            //    MaxReminderDays = 5,
-            //    ReminderDays = 5,
-            //    FlagMessage = "New flag",
-            //};
-
             flag.FlagMin = (float)(flagMin ?? 0);
             flag.FlagMax = (float)(flagMax ?? 0);
-            flag.FlagOn = flagMin.HasValue || flagMax.HasValue;
 
             var saved = await ModelService.UpsertFlag(flag);
             _holdingFlags[holding.HoldingId] = saved;

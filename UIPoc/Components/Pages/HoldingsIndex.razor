@@ -82,15 +82,9 @@
                     </Template>
                 </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="Holding" Title="Flag Max" Width="110px" TextAlign="TextAlign.Right" Sortable="false" Filterable="false">
+                <RadzenDataGridColumn TItem="Holding" Title="Flag Min/Max" Width="150px" TextAlign="TextAlign.Right" Sortable="false" Filterable="false">
                     <Template Context="holding">
-                        @(GetHoldingFlag(holding.HoldingId) is { } flag ? flag.FlagMax.ToString("N2") : "")
-                    </Template>
-                </RadzenDataGridColumn>
-
-                <RadzenDataGridColumn TItem="Holding" Title="Flag Min" Width="110px" TextAlign="TextAlign.Right" Sortable="false" Filterable="false">
-                    <Template Context="holding">
-                        @(GetHoldingFlag(holding.HoldingId) is { } flag ? flag.FlagMin.ToString("N2") : "")
+                        @(GetHoldingFlag(holding.HoldingId) is { } flag ? $"{flag.FlagMin:N2}/{flag.FlagMax:N2}" : "")
                     </Template>
                 </RadzenDataGridColumn>
 
