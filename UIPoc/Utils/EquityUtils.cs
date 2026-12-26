@@ -156,9 +156,9 @@ static public class EquityUtils
         return equity;
     }
 
-    internal static decimal CalculateNewAverageCost(decimal averageCost, int prevTotal, decimal price, int quantity     )
+    internal static decimal CalculateNewAverageCost(decimal averageCost, int prevQuantity, decimal price, int quantity)
     {
-        return Math.Round(((averageCost * prevTotal) + (price * quantity)) / (prevTotal + quantity), 2, MidpointRounding.AwayFromZero);
+        return Math.Round(((averageCost * prevQuantity) + (price * quantity)) / (prevQuantity + quantity), 2, MidpointRounding.AwayFromZero);
     }
         
 }

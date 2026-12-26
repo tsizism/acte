@@ -325,5 +325,40 @@ public class YhGetResultStockPriceSummaryDetails
     public bool Tradeable { get; set; } //tradeable: false
 }
 
+class YhGetResultFinancialData
+{
+
+}
+
+//{
+//  "financialData": {
+//    "maxAge": 86400,
+//    "currentPrice": 106.45,
+//    "targetHighPrice": 300,
+//    "targetLowPrice": 90,
+//    "targetMeanPrice": 133.23734,
+//    "targetMedianPrice": 125,
+//    "recommendationMean": 1.46667,
+//    "recommendationKey": "strong_buy",
+//    "numberOfAnalystOpinions": 15,
+//    "totalCash": 131844997120,
+//    "totalCashPerShare": 59.945,
+//    "ebitda": -3848000000,
+//    "totalDebt": 134985998336,
+//    "quickRatio": 11.973,
+//    "currentRatio": 12.083,
+//    "totalRevenue": 35282001920,
+//    "debtToEquity": 1767.527,
+//    "revenuePerShare": 17.435,
+//    "grossProfits": 7854000128,
+//    "operatingCashflow": 5955999744,
+//    "revenueGrowth": 11.269,
+//    "grossMargins": 0.22261,
+//    "ebitdaMargins": -0.109060004,
+//    "operatingMargins": -0.11609,
+//    "profitMargins": 0,
+//    "financialCurrency": "USD"
+//  }
+//}
 
 

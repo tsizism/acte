@@ -136,9 +136,11 @@ public partial class TransactionsIndex
                 // S: Nov 12 
                 //------------------------
                 // S?: Nov 23, 2026  (127x100 + 6.95) * 1.45720 = 18,516.57
-                equity.Quantity += transaction.Quantity;
-                equity.AverageCost = EquityUtils.CalculateNewAverageCost(equity.AverageCost, equity.Quantity, transaction.Price, transaction.Quantity);
+
+                var lastRrate = transaction.Price/ transaction.MarketPrice;
                 equity.AverageCostMarket = EquityUtils.CalculateNewAverageCost(equity.AverageCostMarket, equity.Quantity, transaction.MarketPrice, transaction.Quantity);
+                equity.AverageCost = equity.AverageCostMarket * lastRrate; // EquityUtils.CalculateNewAverageCost(equity.AverageCost, equity.Quantity, transaction.Price, transaction.Quantity);
+                equity.Quantity += transaction.Quantity;
                 await ModelService.UpdateEquityAsync(equity);
                 var marketSymbol = EquityUtils.GetSymbolAdjustedToMarket(equity);
                 NotificationService.Notify(new NotificationMessage
