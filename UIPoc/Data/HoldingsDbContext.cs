@@ -257,12 +257,6 @@ namespace UIPooc.Data
                 entity.Property(e => e.Currency)
                     .HasMaxLength(5);
 
-                entity.Property(e => e.FlagMaxIndex)
-                    .HasColumnType("decimal(18,2)");
-
-                entity.Property(e => e.FlagMinIndex)
-                    .HasColumnType("decimal(18,2)");
-
                 entity.Property(e => e.LastUpdated)
                     .IsRequired();
 
@@ -286,14 +280,6 @@ namespace UIPooc.Data
 
                 entity.Property(e => e.CreatedAt)
                     .IsRequired();
-
-                entity.Property(e => e.Flag)
-                    .HasDefaultValue(false);
-
-                entity.Property(e => e.FlagMessage)
-                    .HasMaxLength(255);
-
-                entity.Property(e => e.FlagDate);
 
                 entity.Property(e => e.IsDeleted)
                     .IsRequired();
@@ -388,22 +374,6 @@ namespace UIPooc.Data
 
                 entity.Property(e => e.HoldingLowAt)
                     .IsRequired();
-
-                entity.Property(e => e.FlagMax)
-                    .IsRequired()
-                    .HasColumnType("decimal(18,2)");
-
-                entity.Property(e => e.FlagMin)
-                    .IsRequired()
-                    .HasColumnType("decimal(18,2)");
-
-                entity.Property(e => e.Flag)
-                    .HasDefaultValue(false);
-
-                entity.Property(e => e.FlagMessage)
-                    .HasMaxLength(255);
-
-                entity.Property(e => e.FlagDate);
 
                 entity.Property(e => e.LastUpdated)
                     .IsRequired()
@@ -588,8 +558,6 @@ namespace UIPooc.Data
 
         public async Task<Holding> CreateHolding(Holding holding)
         {
-            holding.FlagMaxIndex = 0;
-            holding.FlagMinIndex = 0;
             holding.CallName = SpecificColorNames[Random.Shared.Next(SpecificColorNames.Length)];
             Holdings.Add(holding);
             await SaveChangesAsync();

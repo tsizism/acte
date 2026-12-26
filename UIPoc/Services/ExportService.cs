@@ -58,14 +58,12 @@ namespace UIPooc.Services
             worksheet.Cells[1, 2].Value = "Call Name";
             worksheet.Cells[1, 3].Value = "Index";
             worksheet.Cells[1, 4].Value = "Currency";
-            worksheet.Cells[1, 5].Value = "Flag Max Index";
-            worksheet.Cells[1, 6].Value = "Flag Min Index";
-            worksheet.Cells[1, 7].Value = "Equity Count";
-            worksheet.Cells[1, 8].Value = "Total Value";
-            worksheet.Cells[1, 9].Value = "Created At";
-            worksheet.Cells[1, 10].Value = "Last Updated";
+            worksheet.Cells[1, 5].Value = "Equity Count";
+            worksheet.Cells[1, 6].Value = "Total Value";
+            worksheet.Cells[1, 7].Value = "Created At";
+            worksheet.Cells[1, 8].Value = "Last Updated";
 
-            StyleHeader(worksheet, 1, 10);
+            StyleHeader(worksheet, 1, 8);
 
             int row = 2;
             foreach (var holding in holdings)
@@ -77,15 +75,13 @@ namespace UIPooc.Services
                 worksheet.Cells[row, 2].Value = holding.CallName;
                 worksheet.Cells[row, 3].Value = holding.Index;
                 worksheet.Cells[row, 4].Value = holding.Currency;
-                worksheet.Cells[row, 5].Value = holding.FlagMaxIndex;
-                worksheet.Cells[row, 6].Value = holding.FlagMinIndex;
-                worksheet.Cells[row, 7].Value = equityCount;
-                worksheet.Cells[row, 8].Value = totalValue;
-                worksheet.Cells[row, 8].Style.Numberformat.Format = "#,##0.00";
-                worksheet.Cells[row, 9].Value = holding.CreatedAt;
-                worksheet.Cells[row, 9].Style.Numberformat.Format = "yyyy-mm-dd hh:mm:ss";
-                worksheet.Cells[row, 10].Value = holding.LastUpdated;
-                worksheet.Cells[row, 10].Style.Numberformat.Format = "yyyy-mm-dd hh:mm:ss";
+                worksheet.Cells[row, 5].Value = equityCount;
+                worksheet.Cells[row, 6].Value = totalValue;
+                worksheet.Cells[row, 6].Style.Numberformat.Format = "#,##0.00";
+                worksheet.Cells[row, 7].Value = holding.CreatedAt;
+                worksheet.Cells[row, 7].Style.Numberformat.Format = "yyyy-mm-dd hh:mm:ss";
+                worksheet.Cells[row, 8].Value = holding.LastUpdated;
+                worksheet.Cells[row, 8].Style.Numberformat.Format = "yyyy-mm-dd hh:mm:ss";
 
                 row++;
             }
@@ -167,14 +163,6 @@ namespace UIPooc.Services
             worksheet.Cells[row, 2].Value = holding.Currency;
             row++;
 
-            worksheet.Cells[row, 1].Value = "Flag Max Index:";
-            worksheet.Cells[row, 2].Value = holding.FlagMaxIndex;
-            row++;
-
-            worksheet.Cells[row, 1].Value = "Flag Min Index:";
-            worksheet.Cells[row, 2].Value = holding.FlagMinIndex;
-            row++;
-
             worksheet.Cells[row, 1].Value = "Created At:";
             worksheet.Cells[row, 2].Value = holding.CreatedAt;
             worksheet.Cells[row, 2].Style.Numberformat.Format = "yyyy-mm-dd hh:mm:ss";
@@ -245,8 +233,6 @@ namespace UIPooc.Services
                 worksheet.Cells[row, 17].Value = equity.HoldingLow;
                 worksheet.Cells[row, 18].Value = equity.HoldingLowAt;
                 worksheet.Cells[row, 18].Style.Numberformat.Format = "yyyy-mm-dd hh:mm:ss";
-                worksheet.Cells[row, 19].Value = equity.FlagMax;
-                worksheet.Cells[row, 20].Value = equity.FlagMin;
 
                 // Format currency columns
                 worksheet.Cells[row, 6].Style.Numberformat.Format = "#,##0.00";

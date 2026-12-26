@@ -131,8 +131,6 @@
                 Name = currentHoldingName+DateTime.Now.ToString("yyMMddHHmm"),
                 Currency = "CAD", 
                 UserId = currentUser.UserId,
-                FlagMaxIndex = 0,
-                FlagMinIndex = 0,
             };
 
             holding = await ModelService.CreateHoldingAsync(holding); 

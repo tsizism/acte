@@ -84,7 +84,7 @@
 
                 <RadzenDataGridColumn TItem="Holding" Title="Flag Min/Max" Width="150px" TextAlign="TextAlign.Right" Sortable="false" Filterable="false">
                     <Template Context="holding">
-                        @(GetHoldingFlag(holding.HoldingId) is { } flag ? $"{flag.FlagMin:N2}/{flag.FlagMax:N2}" : "")
+                        @(GetHoldingFlag(holding.HoldingId) is { FlagOn: true } flag ? $"{flag.FlagMin:N2}/{flag.FlagMax:N2}" : "")
                     </Template>
                 </RadzenDataGridColumn>
 

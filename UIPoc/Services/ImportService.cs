@@ -154,8 +154,6 @@ namespace UIPooc.Services
                             CurrentPrice = ParseDecimal(worksheet.Cells[row, 8].Text),
                             LastTxnType = TransactionType.Buy,
                             //LastTxnAt = DateTime.UtcNow,
-                            FlagMax = 0,
-                            FlagMin = 0
                         };
 
                         equity.LastTxnQuantity = equity.Quantity;
@@ -207,8 +205,6 @@ namespace UIPooc.Services
                         CallName = holdingName,
                         UserId = userId,
                         Index = 0,
-                        FlagMaxIndex = 0,
-                        FlagMinIndex = 0,
                         Currency = "USD"
                     };
 

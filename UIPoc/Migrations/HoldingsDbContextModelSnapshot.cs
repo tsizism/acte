@@ -159,24 +159,6 @@ namespace UIPooc.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
 
-                    b.Property<bool>("Flag")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
-                    b.Property<DateTime?>("FlagDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<decimal>("FlagMax")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("FlagMessage")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<decimal>("FlagMin")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<decimal?>("GainLoss")
                         .HasColumnType("decimal(18,2)");
 
@@ -388,24 +370,6 @@ namespace UIPooc.Migrations
                     b.Property<string>("Currency")
                         .HasMaxLength(5)
                         .HasColumnType("nvarchar(5)");
-
-                    b.Property<bool>("Flag")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
-                    b.Property<DateTime?>("FlagDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<decimal?>("FlagMaxIndex")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("FlagMessage")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<decimal?>("FlagMinIndex")
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("HoldingMasterId")
                         .HasColumnType("int");

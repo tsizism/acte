@@ -144,8 +144,6 @@ static public class EquityUtils
             IndexWeight = 0,
             HoldingLow = transaction.Price,
             HoldingLowAt = transaction.TransactionDate,
-            FlagMax = 0,
-            FlagMin = 0,
             LastUpdated = transaction.TransactionDate.Date,
             //Flag = transaction.Flag,
             //FlagMessage = transaction.FlagMessage,

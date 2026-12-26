@@ -123,13 +123,8 @@ namespace UIPooc.Services
                 Type = sourceHolding.Type,
                 Index = sourceHolding.Index,
                 Currency = sourceHolding.Currency,
-                FlagMaxIndex = sourceHolding.FlagMaxIndex,
-                FlagMinIndex = sourceHolding.FlagMinIndex,
                 CreatedAt = DateTime.UtcNow,
                 LastUpdated = DateTime.UtcNow,
-                Flag = sourceHolding.Flag,
-                FlagMessage = sourceHolding.FlagMessage,
-                FlagDate = sourceHolding.FlagDate,
                 IsDeleted = false
             };
 
@@ -172,13 +167,8 @@ namespace UIPooc.Services
                 Type = HoldingType.Snapshot,
                 Index = source.Index,
                 Currency = source.Currency,
-                FlagMaxIndex = source.FlagMaxIndex,
-                FlagMinIndex = source.FlagMinIndex,
                 CreatedAt = now,
                 LastUpdated = now,
-                Flag = source.Flag,
-                FlagMessage = source.FlagMessage,
-                FlagDate = source.FlagDate,
                 IsDeleted = false
             };
 

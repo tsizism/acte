@@ -268,18 +268,10 @@ public partial class HoldingsIndex
 
         if (flag == null)
         {
-            flag = new Flags
-            {
-                EntityId = holding.HoldingId,
-                EntityType = FlagEntityType.Holding,
-                FlagDate = DateOnly.FromDateTime(DateTime.Today),
-                DayPercentageThreshold = 5,
-                AllTimeHighLow = true,
-                MaxReminderDays = 5,
-                ReminderDays = 5,
-                FlagMessage = "New flag",
-            };
+            flag = Flags.CreateDefault(holding.HoldingId, FlagEntityType.Holding);
         }
+
+        flag.FlagOn = tuple.Item1.HasValue || tuple.Item2.HasValue;
         flag.FlagMin = (float)(tuple.Item1 ?? 0);
         flag.FlagMax = (float)(tuple.Item2 ?? 0);
 
@@ -318,6 +310,7 @@ public partial class HoldingsIndex
     {
         try
         {
+            flag.FlagOn = flagMin.HasValue || flagMax.HasValue;
             flag.FlagMin = (float)(flagMin ?? 0);
             flag.FlagMax = (float)(flagMax ?? 0);
 
@@ -331,81 +324,6 @@ public partial class HoldingsIndex
                 Detail = $"Flag settings updated for '{holding.Name}': Min = {flagMin?.ToString("N2") ?? "N/A"}, Max = {flagMax?.ToString("N2") ?? "N/A"}",
                 Duration = 3000
             });
-        }
-        catch (Exception ex)
-        {
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = "Error",
-                Detail = $"Failed to update flag settings: {ex.Message}",
-                Duration = 4000
-            });
-        }
-    }
-
-    private async Task OpenFlagSettingsDialog(Holding holding)
-    {
-        if(holding == null)
-        {
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = "Error",
-                Detail = "Holding is null. Cannot open flag settings dialog.",
-                Duration = 4000
-            });
-            return;
-        }
-
-        if (holding.FlagMaxIndex == null || holding.FlagMinIndex == null)
-        {
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = "Error",
-                Detail = "FlagMinIndex or FlagMaxIndex is null. Cannot open flag settings dialog.",
-                Duration = 4000
-            });
-            return;
-        }
-
-
-        var parameters = new Dictionary<string, object>
-        {
-            { "FlagMinValue", holding.FlagMinIndex! },
-            { "FlagMaxValue", holding.FlagMaxIndex! }
-        };
-
-        var result = await DialogService.OpenAsync<FlagSettingsDialog>(
-            $"Flag Settings - {holding.Name}",
-            parameters!,
-            new DialogOptions { Width = "500px", Height = "auto", Resizable = true, Draggable = true });
-
-        if (result is ValueTuple<decimal?, decimal?> tuple)
-        {
-            await SaveFlagSettings(holding, tuple.Item1, tuple.Item2);
-        }
-    }
-
-    private async Task SaveFlagSettings(Holding holding, decimal? flagMinIndex, decimal? flagMaxIndex)
-    {
-        try
-        {
-            holding.FlagMinIndex = flagMinIndex;
-            holding.FlagMaxIndex = flagMaxIndex;
-
-            await ModelService.UpdateHoldingAsync(holding);
-
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Success,
-                Summary = "Success",
-                Detail = $"Flag settings updated for '{holding.Name}': Min = {flagMinIndex?.ToString("C2") ?? "N/A"}, Max = {flagMaxIndex?.ToString("C2") ?? "N/A"}",
-                Duration = 3000
-            });
-
-            await LoadHoldingsAsync();
         }
         catch (Exception ex)
         {

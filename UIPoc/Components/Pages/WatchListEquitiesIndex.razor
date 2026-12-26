@@ -642,21 +642,9 @@
         if (_selectedHolding == null)
             return;
 
-        // Initialize the values from the current holding
-        this._flagMinValue = _selectedHolding.FlagMinIndex;
-        this._flagMaxValue = _selectedHolding.FlagMaxIndex;
-
-        if (_flagMinValue == null || _flagMaxValue == null)
-        {
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = "Error",
-                Detail = "FlagMinIndex or FlagMaxIndex is null. Cannot open flag settings dialog.",
-                Duration = 4000
-            });
-            return;
-        }
+        var flag = await ModelService.GetFlagForHoldingId(_selectedHolding.HoldingId);
+        _flagMinValue = flag?.FlagOn == true ? (decimal)flag.FlagMin : null;
+        _flagMaxValue = flag?.FlagOn == true ? (decimal)flag.FlagMax : null;
 
         var dict = new Dictionary<string, object?>
             {
@@ -682,10 +670,14 @@
 
         try
         {
-            _selectedHolding.FlagMinIndex = flagMinIndex;
-            _selectedHolding.FlagMaxIndex = flagMaxIndex;
+            var flag = await ModelService.GetFlagForHoldingId(_selectedHolding.HoldingId)
+                ?? Flags.CreateDefault(_selectedHolding.HoldingId, FlagEntityType.Holding);
 
-            await ModelService.UpdateHoldingAsync(_selectedHolding);
+            flag.FlagOn = flagMinIndex.HasValue || flagMaxIndex.HasValue;
+            flag.FlagMin = (float)(flagMinIndex ?? 0);
+            flag.FlagMax = (float)(flagMaxIndex ?? 0);
+
+            await ModelService.UpsertFlag(flag);
 
             NotificationService.Notify(new NotificationMessage
             {

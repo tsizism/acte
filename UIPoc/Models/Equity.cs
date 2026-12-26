@@ -24,11 +24,6 @@ public class Equity
     public decimal IndexWeight { get; set; }
     public decimal HoldingLow { get; set; }
     public DateTime HoldingLowAt { get; set; }
-    public decimal? FlagMax { get; set; } = 0;
-    public decimal? FlagMin { get; set; } = 0;
-    public bool Flag { get; set; } = false;
-    public string? FlagMessage { get; set; } = string.Empty;
-    public DateTime? FlagDate { get; set; }
     public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
     public string DataSource { get; set; } = string.Empty;
     public bool IsDeleted { get; set; } = false;
@@ -61,11 +56,6 @@ public class Equity
         IndexWeight = other.IndexWeight;
         HoldingLow = other.HoldingLow;
         HoldingLowAt = other.HoldingLowAt;
-        FlagMax = other.FlagMax;
-        FlagMin = other.FlagMin;
-        Flag = other.Flag;
-        FlagMessage = other.FlagMessage;
-        FlagDate = other.FlagDate;
         Holding = other.Holding;
     }
 
@@ -91,11 +81,6 @@ public class Equity
         destination.IndexWeight = this.IndexWeight;
         destination.HoldingLow = this.HoldingLow;
         destination.HoldingLowAt = this.HoldingLowAt;
-        destination.FlagMax = this.FlagMax;
-        destination.FlagMin = this.FlagMin;
-        destination.Flag = this.Flag;
-        destination.FlagMessage = this.FlagMessage;
-        destination.FlagDate = this.FlagDate;
         destination.Holding = this.Holding;
     }
 }
