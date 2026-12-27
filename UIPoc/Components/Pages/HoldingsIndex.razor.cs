@@ -254,6 +254,11 @@ public partial class HoldingsIndex
             parameters!,
             new DialogOptions { Width = "500px", Height = "auto", Resizable = true, Draggable = true });
 
+        if (result is not ValueTuple<decimal?, decimal?> && result == null)
+        {
+            return; // User cancelled the dialog
+        }
+
         if (result is not ValueTuple<decimal?, decimal?> tuple)
         {
             NotificationService.Notify(new NotificationMessage
