@@ -60,7 +60,8 @@
             <Columns>
                 <RadzenDataGridColumn TItem="Holding" Property="Name" Title="Name" Width="200px" Frozen="true">
                     <Template Context="holding">
-                        <RadzenLink Path="@($"{(holding.Type == HoldingType.WatchList ? "watchlist-equities" : "equities")}/{holding.HoldingId}")" Text="@holding.Name" />
+                        @* <RadzenLink Path="@($"{(holding.Type == HoldingType.WatchList ? "watchlist-equities" : "equities")}/{holding.HoldingId}")" Text="@holding.Name" /> *@
+                        <RadzenLink Path="@($"{("equities")}/{holding.HoldingId}")" Text="@holding.Name" />
                     </Template>
                 </RadzenDataGridColumn>
 
