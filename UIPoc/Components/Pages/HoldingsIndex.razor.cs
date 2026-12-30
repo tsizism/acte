@@ -27,11 +27,56 @@ public partial class HoldingsIndex
     private int _totalEquities;
     private decimal _averageIndex;
     private string _renameInput = string.Empty;
+    private readonly Queue<(Holding Holding, Flags Flag, bool IsMinimum)> _pendingFlagNotifications = new();
+    private bool _showingFlagNotifications;
     static bool _loaded = false;
 
     protected override async Task OnInitializedAsync()
     {
         await LoadHoldingsAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_showingFlagNotifications || _pendingFlagNotifications.Count == 0)
+            return;
+
+        _showingFlagNotifications = true;
+        try
+        {
+            while (_pendingFlagNotifications.TryDequeue(out var notification))
+            {
+                var parameters = new Dictionary<string, object>
+                {
+                    { nameof(FlagNotificationDialog.HoldingName), notification.Holding.Name },
+                    { nameof(FlagNotificationDialog.FlaggedValue), notification.Holding.Index },
+                    { nameof(FlagNotificationDialog.FlagValue), (decimal)(notification.IsMinimum ? notification.Flag.FlagMin : notification.Flag.FlagMax) },
+                    { nameof(FlagNotificationDialog.IsMinimum), notification.IsMinimum },
+                    { nameof(FlagNotificationDialog.Date), DateOnly.FromDateTime(DateTime.Today) },
+                    { nameof(FlagNotificationDialog.RemainingReminderDays), notification.Flag.ReminderDays }
+                };
+
+                await DialogService.OpenAsync<FlagNotificationDialog>(
+                    "Holding Flag Notification",
+                    parameters,
+                    new DialogOptions { Width = "500px", Height = "auto", Resizable = true, Draggable = true });
+            }
+        }
+        catch (Exception ex)
+        {
+            _pendingFlagNotifications.Clear();
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = $"Failed to display holding flag notifications: {ex.Message}",
+                Duration = 4000
+            });
+        }
+        finally
+        {
+            _showingFlagNotifications = false;
+        }
     }
 
     private async Task LoadHoldingsAsync()
@@ -48,6 +93,18 @@ public partial class HoldingsIndex
                 .ToDictionary(g => g.Key, g => g.First());
 
             CalculateSummary();
+
+            _pendingFlagNotifications.Clear();
+            foreach (var holding in _holdings)
+            {
+                if (GetHoldingFlag(holding.HoldingId) is not { FlagOn: true, IsDeleted: false } flag)
+                    continue;
+
+                if (flag.FlagMin != 0 && holding.Index <= (decimal)flag.FlagMin)
+                    _pendingFlagNotifications.Enqueue((holding, flag, true));
+                if (flag.FlagMax != 0 && holding.Index >= (decimal)flag.FlagMax)
+                    _pendingFlagNotifications.Enqueue((holding, flag, false));
+            }
         }
         catch (InvalidOperationException ex)
         {

@@ -1,0 +1,51 @@
+@inject DialogService DialogService
+
+<RadzenStack Gap="1rem" Style="padding: 1rem;">
+    <RadzenText TextStyle="TextStyle.Body1">
+        @if (string.IsNullOrWhiteSpace(EquityName))
+        {
+            <text>The index of holding <strong>@HoldingName</strong></text>
+        }
+        else
+        {
+            <text>The market price of <strong>@EquityName</strong> in holding <strong>@HoldingName</strong></text>
+        }
+        has reached the @(IsMinimum ? "minimum" : "maximum") flag.
+    </RadzenText>
+
+    <RadzenStack Gap="0.5rem">
+        <RadzenText><strong>Flagged Value:</strong> @FlaggedValue.ToString("N2")</RadzenText>
+        <RadzenText><strong>@(IsMinimum ? "Flag Min" : "Flag Max"):</strong> @FlagValue.ToString("N2")</RadzenText>
+        <RadzenText><strong>Date:</strong> @Date.ToString("d")</RadzenText>
+        <RadzenText><strong>Remaining Reminder Days:</strong> @RemainingReminderDays</RadzenText>
+    </RadzenStack>
+
+    <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
+        <RadzenButton Text="Close" ButtonStyle="ButtonStyle.Primary" Click="@Close" />
+    </RadzenStack>
+</RadzenStack>
+
+@code {
+    [Parameter, EditorRequired]
+    public string HoldingName { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? EquityName { get; set; }
+
+    [Parameter, EditorRequired]
+    public decimal FlaggedValue { get; set; }
+
+    [Parameter, EditorRequired]
+    public decimal FlagValue { get; set; }
+
+    [Parameter, EditorRequired]
+    public bool IsMinimum { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateOnly Date { get; set; }
+
+    [Parameter, EditorRequired]
+    public int RemainingReminderDays { get; set; }
+
+    private void Close() => DialogService.Close();
+}
