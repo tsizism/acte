@@ -9,10 +9,11 @@ public enum FlagEntityType
 public class Flags
 {
     public int FlagId { get; set; }
+    public int ParentId { get; set; }
     public int EntityId { get; set; }
     public FlagEntityType EntityType { get; set; }
     public bool FlagOn { get; set; }
-    public DateOnly FlagDate { get; set; }
+    public DateOnly FlagDate { get; set;}
     public float FlagMax { get; set; }
     public float FlagMin { get; set; }
     public int DayPercentageThreshold { get; set; } = 5;
@@ -22,9 +23,10 @@ public class Flags
     public string FlagMessage { get; set; } = string.Empty;
     public bool IsDeleted { get; set; } = false;
 
-    public static Flags CreateDefault(int entityId, FlagEntityType entityType) => new()
+    public static Flags CreateDefault(int parentId, int entityId,  FlagEntityType entityType) => new()
     {
         EntityId = entityId,
+        ParentId = parentId,
         EntityType = entityType,
         FlagOn = true,
         FlagDate = DateOnly.FromDateTime(DateTime.Today),

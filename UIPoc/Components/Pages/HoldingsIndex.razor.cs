@@ -27,6 +27,7 @@ public partial class HoldingsIndex
     private int _totalEquities;
     private decimal _averageIndex;
     private string _renameInput = string.Empty;
+    static bool _loaded = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -35,15 +36,17 @@ public partial class HoldingsIndex
 
     private async Task LoadHoldingsAsync()
     {
+        //if (_loaded) return;
+
         _isLoading = true;
         try
         {
             _holdings = await ModelService.GetAllHoldingsAsync();
 
-            _holdingFlags = (await ModelService.GetAllFlagsAsync())
-                .Where(f => f.EntityType == FlagEntityType.Holding)
+            _holdingFlags = (await ModelService.GetAllHoldingsFlagsAsync())
                 .GroupBy(f => f.EntityId)
                 .ToDictionary(g => g.Key, g => g.First());
+
             CalculateSummary();
         }
         catch (InvalidOperationException ex)
@@ -70,6 +73,7 @@ public partial class HoldingsIndex
         finally
         {
             _isLoading = false;
+            _loaded = true;
         }
     }
 
@@ -273,7 +277,7 @@ public partial class HoldingsIndex
 
         if (flag == null)
         {
-            flag = Flags.CreateDefault(holding.HoldingId, FlagEntityType.Holding);
+            flag = Flags.CreateDefault(0, holding.HoldingId, FlagEntityType.Holding);
         }
 
         flag.FlagOn = tuple.Item1.HasValue || tuple.Item2.HasValue;
@@ -283,6 +287,7 @@ public partial class HoldingsIndex
         var confirmed = await DialogService.Confirm(
                 $"Save flag settings for '{holding.Name}'?\n\n" +
                 $"FlagId: {flag.FlagId}\n" +
+                $"ParentId: {flag.ParentId}\n" +
                 $"EntityId: {flag.EntityId}\n" +
                 $"EntityType: {flag .EntityType}\n" +
                 $"FlagOn: {tuple.Item1.HasValue || tuple.Item2.HasValue}\n" +

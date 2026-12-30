@@ -395,6 +395,14 @@ namespace UIPooc.Services
                 .ToListAsync();
         }
 
+        public async Task<List<Flags>> GetAllHoldingsFlagsAsync()
+        {
+            return await _context.Flags
+                .AsNoTracking()
+                .Where(f => !f.IsDeleted && f.EntityType == FlagEntityType.Holding)
+                .ToListAsync();
+        }
+
         public async Task<Flags?> GetFlagForEquityId(int equityId)
         {
             return await _context.Flags
@@ -409,11 +417,25 @@ namespace UIPooc.Services
                 .FirstOrDefaultAsync(f => !f.IsDeleted && f.EntityType == FlagEntityType.Holding && f.EntityId == holdingId);
         }
 
+
+        public async Task<List<Flags>> GetFlagsForHoldingId(int holdingId)
+        {
+            return await _context.Flags
+                .AsNoTracking()
+                .Where(f => !f.IsDeleted && f.EntityType == FlagEntityType.Equity && f.ParentId == holdingId)
+                .ToListAsync();
+        }
+
+
         public async Task<Flags> UpsertFlag(Flags flag)
         {
             var existing = await _context.Flags
-                .FirstOrDefaultAsync(f => f.FlagId == flag.FlagId && flag.FlagId != 0
-                    || f.EntityType == flag.EntityType && f.EntityId == flag.EntityId && !f.IsDeleted);
+                .FirstOrDefaultAsync(f => f.FlagId == flag.FlagId && 
+                                     flag.FlagId != 0 ||
+                                     f.EntityType == flag.EntityType && 
+                                     f.EntityId == flag.EntityId &&
+                                     f.ParentId == flag.ParentId &&
+                                     !f.IsDeleted);
 
             if (existing == null)
             {

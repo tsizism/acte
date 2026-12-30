@@ -488,8 +488,10 @@
     {
         try
         {
-            _equityFlags = (await ModelService.GetAllFlagsAsync())
-                .Where(f => f.EntityType == FlagEntityType.Equity)
+            var allFlags = await ModelService.GetFlagsForHoldingId(_selectedHoldingId!.Value);
+
+            _equityFlags = allFlags
+                // .Where(f => f.EntityType == FlagEntityType.Equity)
                 .GroupBy(f => f.EntityId)
                 .ToDictionary(g => g.Key, g => g.First());
         }
@@ -794,8 +796,10 @@
             return;
 
         // Initialize the values from the holding's flag
-        var flag = (await ModelService.GetAllFlagsAsync())
-            .FirstOrDefault(f => f.EntityType == FlagEntityType.Holding && f.EntityId == _selectedHolding.HoldingId);
+        // var flag = (await ModelService.GetAllFlagsAsync())
+        //     .FirstOrDefault(f => f.EntityType == FlagEntityType.Holding && f.EntityId == _selectedHolding.HoldingId);
+
+        var flag = await ModelService.GetFlagForHoldingId(_selectedHolding.HoldingId);
 
         this._flagMinValue = flag != null ? (decimal?)flag.FlagMin : null;
         this._flagMaxValue = flag != null ? (decimal?)flag.FlagMax : null;
@@ -836,7 +840,7 @@
 
         try
         {
-            flag ??= Flags.CreateDefault(_selectedHolding.HoldingId, FlagEntityType.Holding);
+            flag ??= Flags.CreateDefault(0, _selectedHolding.HoldingId, FlagEntityType.Holding);
             flag.FlagMin = (float)(flagMinIndex ?? 0);
             flag.FlagMax = (float)(flagMaxIndex ?? 0);
 
@@ -882,7 +886,7 @@
             if (result is not ValueTuple<decimal?, decimal?> tuple)
                 return;
 
-            flag ??= Flags.CreateDefault(equity.EquityId, FlagEntityType.Equity);
+            flag ??= Flags.CreateDefault(_selectedHolding!.HoldingId, equity.EquityId, FlagEntityType.Equity);
 
             flag.FlagMin = (float)(tuple.Item1 ?? 0);
             flag.FlagMax = (float)(tuple.Item2 ?? 0);

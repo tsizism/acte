@@ -67,6 +67,7 @@ namespace UIPooc.Data
                 entity.Property(e => e.FlagId).IsRequired();
                 entity.Property(e => e.EntityType).IsRequired();
                 entity.Property(e => e.EntityId).IsRequired();
+                entity.Property(e => e.ParentId).IsRequired();
                 entity.Property(e => e.FlagOn).IsRequired();
                 entity.Property(e => e.FlagDate).IsRequired();
                 entity.Property(e => e.FlagMax).IsRequired();

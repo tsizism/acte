@@ -56,8 +56,10 @@ namespace UIPooc.Services
 
         // Flag operations
         Task<List<Flags>> GetAllFlagsAsync();
+        Task<List<Flags>> GetAllHoldingsFlagsAsync();
         Task<Flags?> GetFlagForEquityId(int equityId);
         Task<Flags?> GetFlagForHoldingId(int holdingId);
+        Task<List<Flags>> GetFlagsForHoldingId(int holdingId);
         Task<Flags> UpsertFlag(Flags flag);
 
         // Aggregation operations

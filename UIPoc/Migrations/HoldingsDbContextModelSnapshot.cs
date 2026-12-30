@@ -336,6 +336,9 @@ namespace UIPooc.Migrations
                     b.Property<int>("MaxReminderDays")
                         .HasColumnType("int");
 
+                    b.Property<int>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<int>("ReminderDays")
                         .HasColumnType("int");
 
