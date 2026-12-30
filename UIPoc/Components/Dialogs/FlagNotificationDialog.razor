@@ -1,24 +1,7 @@
 @inject DialogService DialogService
 
 <RadzenStack Gap="1rem" Style="padding: 1rem;">
-    <RadzenText TextStyle="TextStyle.Body1">
-        @if (string.IsNullOrWhiteSpace(EquityName))
-        {
-            <text>The index of holding <strong>@HoldingName</strong></text>
-        }
-        else
-        {
-            <text>The market price of <strong>@EquityName</strong> in holding <strong>@HoldingName</strong></text>
-        }
-        has reached the @(IsMinimum ? "minimum" : "maximum") flag.
-    </RadzenText>
-
-    <RadzenStack Gap="0.5rem">
-        <RadzenText><strong>Flagged Value:</strong> @FlaggedValue.ToString("N2")</RadzenText>
-        <RadzenText><strong>@(IsMinimum ? "Flag Min" : "Flag Max"):</strong> @FlagValue.ToString("N2")</RadzenText>
-        <RadzenText><strong>Date:</strong> @Date.ToString("d")</RadzenText>
-        <RadzenText><strong>Remaining Reminder Days:</strong> @RemainingReminderDays</RadzenText>
-    </RadzenStack>
+    <RadzenText TextStyle="TextStyle.Body1" Style="white-space: pre-line;">@Message</RadzenText>
 
     <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
         <RadzenButton Text="Close" ButtonStyle="ButtonStyle.Primary" Click="@Close" />
@@ -47,5 +30,13 @@
     [Parameter, EditorRequired]
     public int RemainingReminderDays { get; set; }
 
-    private void Close() => DialogService.Close();
+    private string Message =>
+        $"{(string.IsNullOrWhiteSpace(EquityName) ? $"The index of holding {HoldingName}" : $"The market price of {EquityName} in holding {HoldingName}")} " +
+        $"has reached the {(IsMinimum ? "minimum" : "maximum")} flag.\n\n" +
+        $"Flagged Value: {FlaggedValue:N2}\n" +
+        $"{(IsMinimum ? "Flag Min" : "Flag Max")}: {FlagValue:N2}\n" +
+        $"Date: {Date:d}\n" +
+        $"Remaining Reminder Days: {RemainingReminderDays}";
+
+    private void Close() => DialogService.Close(Message);
 }

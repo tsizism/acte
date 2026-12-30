@@ -56,10 +56,19 @@ public partial class HoldingsIndex
                     { nameof(FlagNotificationDialog.RemainingReminderDays), notification.Flag.ReminderDays }
                 };
 
-                await DialogService.OpenAsync<FlagNotificationDialog>(
+                var result = await DialogService.OpenAsync<FlagNotificationDialog>(
                     "Holding Flag Notification",
                     parameters,
                     new DialogOptions { Width = "500px", Height = "auto", Resizable = true, Draggable = true });
+
+                var today = DateOnly.FromDateTime(DateTime.Today);
+                if (notification.Flag.FlagDate != today)
+                {
+                    notification.Flag.FlagDate = today;
+                    notification.Flag.ReminderDays--;
+                    notification.Flag.FlagMessage = result!.ToString() ?? notification.Flag.FlagMessage;
+                    await ModelService.UpsertFlag(notification.Flag);
+                }
             }
         }
         catch (Exception ex)
@@ -69,7 +78,7 @@ public partial class HoldingsIndex
             {
                 Severity = NotificationSeverity.Error,
                 Summary = "Error",
-                Detail = $"Failed to display holding flag notifications: {ex.Message}",
+                Detail = $"Failed to display or update holding flag notifications: {ex.Message}",
                 Duration = 4000
             });
         }
@@ -98,7 +107,14 @@ public partial class HoldingsIndex
             foreach (var holding in _holdings)
             {
                 if (GetHoldingFlag(holding.HoldingId) is not { FlagOn: true, IsDeleted: false } flag)
+                {
                     continue;
+                }
+
+                if (flag.ReminderDays <= 0)
+                {
+                    continue;
+                }
 
                 if (flag.FlagMin != 0 && holding.Index <= (decimal)flag.FlagMin)
                     _pendingFlagNotifications.Enqueue((holding, flag, true));
