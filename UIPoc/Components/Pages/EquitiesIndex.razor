@@ -34,7 +34,7 @@
                              Size="ButtonSize.Medium"
                              Style="margin-right: 0.5rem" />
                 <RadzenButton Icon="flag" Text="Market Price Flag Settings" 
-                             Click="@OpenFlagSettingsDialog" 
+                             Click="@OpenHoldingFlagSettingsDialog" 
                              ButtonStyle="ButtonStyle.Info" 
                              Size="ButtonSize.Medium"
                              Style="margin-right: 0.5rem" />
@@ -790,7 +790,7 @@
         }
     }
 
-    private async Task OpenFlagSettingsDialog()
+    private async Task OpenHoldingFlagSettingsDialog()
     {
         if (_selectedHolding == null)
             return;

@@ -27,9 +27,8 @@ public partial class HoldingsIndex
     private int _totalEquities;
     private decimal _averageIndex;
     private string _renameInput = string.Empty;
-    private readonly Queue<(Holding Holding, Flags Flag, bool IsMinimum)> _pendingFlagNotifications = new();
-    private bool _showingFlagNotifications;
-    static bool _loaded = false;
+    protected readonly Queue<(Holding Holding, Flags Flag, bool IsMinimum)> _pendingFlagNotifications = new();
+    protected bool _showingFlagNotifications;
 
     protected override async Task OnInitializedAsync()
     {
@@ -50,7 +49,8 @@ public partial class HoldingsIndex
                 {
                     { nameof(FlagNotificationDialog.HoldingName), notification.Holding.Name },
                     { nameof(FlagNotificationDialog.FlaggedValue), notification.Holding.Index },
-                    { nameof(FlagNotificationDialog.FlagValue), (decimal)(notification.IsMinimum ? notification.Flag.FlagMin : notification.Flag.FlagMax) },
+                    { nameof(FlagNotificationDialog.FlagMin), (decimal)notification.Flag.FlagMin },
+                    { nameof(FlagNotificationDialog.FlagMax), (decimal)notification.Flag.FlagMax },
                     { nameof(FlagNotificationDialog.IsMinimum), notification.IsMinimum },
                     { nameof(FlagNotificationDialog.Date), DateOnly.FromDateTime(DateTime.Today) },
                     { nameof(FlagNotificationDialog.RemainingReminderDays), notification.Flag.ReminderDays }
@@ -61,13 +61,33 @@ public partial class HoldingsIndex
                     parameters,
                     new DialogOptions { Width = "500px", Height = "auto", Resizable = true, Draggable = true });
 
+                if (result is not ValueTuple<string, decimal, decimal> values)
+                    throw new InvalidOperationException("Invalid flag notification result.");
+
+                var flagMin = (float)values.Item2;
+                var flagMax = (float)values.Item3;
                 var today = DateOnly.FromDateTime(DateTime.Today);
-                if (notification.Flag.FlagDate != today)
+                var isNewReminder = notification.Flag.FlagDate != today;
+                var settingsChanged = notification.Flag.FlagMin != flagMin || notification.Flag.FlagMax != flagMax;
+                if (isNewReminder || settingsChanged)
                 {
+                    if (isNewReminder)
+                    {
+                        notification.Flag.ReminderDays--;
+                        notification.Flag.FlagMessage = values.Item1;
+                    }
+
+                    if (settingsChanged)
+                    {
+                        notification.Flag.FlagMin = flagMin;
+                        notification.Flag.FlagMax = flagMax;
+                        notification.Flag.ReminderDays = notification.Flag.MaxReminderDays;
+                        notification.Flag.FlagMessage = $"Flag settings changed: Min={flagMin}, Max={flagMax}";
+                    }
+
                     notification.Flag.FlagDate = today;
-                    notification.Flag.ReminderDays--;
-                    notification.Flag.FlagMessage = result!.ToString() ?? notification.Flag.FlagMessage;
                     await ModelService.UpsertFlag(notification.Flag);
+                    StateHasChanged();
                 }
             }
         }
@@ -116,10 +136,24 @@ public partial class HoldingsIndex
                     continue;
                 }
 
+                bool resetReminderDays = flag.ReminderDays < flag.MaxReminderDays;
                 if (flag.FlagMin != 0 && holding.Index <= (decimal)flag.FlagMin)
+                {
                     _pendingFlagNotifications.Enqueue((holding, flag, true));
+                    resetReminderDays = false;
+                }
+
                 if (flag.FlagMax != 0 && holding.Index >= (decimal)flag.FlagMax)
+                {
                     _pendingFlagNotifications.Enqueue((holding, flag, false));
+                    resetReminderDays = false;
+                }
+
+                if (resetReminderDays)
+                {
+                    flag.ReminderDays = flag.MaxReminderDays;
+                    await ModelService.UpsertFlag(flag);
+                }
             }
         }
         catch (InvalidOperationException ex)

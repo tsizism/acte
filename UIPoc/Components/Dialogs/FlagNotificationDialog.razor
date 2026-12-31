@@ -1,7 +1,15 @@
 @inject DialogService DialogService
 
 <RadzenStack Gap="1rem" Style="padding: 1rem;">
-    <RadzenText TextStyle="TextStyle.Body1" Style="white-space: pre-line;">@Message</RadzenText>
+    <RadzenText TextStyle="TextStyle.Body1" Style="white-space: pre-line;">@Summary</RadzenText>
+
+    <RadzenFormField Text="Flag Min Value" Style="width: 100%;">
+        <RadzenNumeric @bind-Value="@FlagMin" Style="width: 100%;" TValue="decimal" />
+    </RadzenFormField>
+
+    <RadzenFormField Text="Flag Max Value" Style="width: 100%;">
+        <RadzenNumeric @bind-Value="@FlagMax" Style="width: 100%;" TValue="decimal" />
+    </RadzenFormField>
 
     <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
         <RadzenButton Text="Close" ButtonStyle="ButtonStyle.Primary" Click="@Close" />
@@ -19,7 +27,10 @@
     public decimal FlaggedValue { get; set; }
 
     [Parameter, EditorRequired]
-    public decimal FlagValue { get; set; }
+    public decimal FlagMin { get; set; }
+
+    [Parameter, EditorRequired]
+    public decimal FlagMax { get; set; }
 
     [Parameter, EditorRequired]
     public bool IsMinimum { get; set; }
@@ -30,13 +41,14 @@
     [Parameter, EditorRequired]
     public int RemainingReminderDays { get; set; }
 
-    private string Message =>
+    private string Summary =>
         $"{(string.IsNullOrWhiteSpace(EquityName) ? $"The index of holding {HoldingName}" : $"The market price of {EquityName} in holding {HoldingName}")} " +
         $"has reached the {(IsMinimum ? "minimum" : "maximum")} flag.\n\n" +
         $"Flagged Value: {FlaggedValue:N2}\n" +
-        $"{(IsMinimum ? "Flag Min" : "Flag Max")}: {FlagValue:N2}\n" +
         $"Date: {Date:d}\n" +
         $"Remaining Reminder Days: {RemainingReminderDays}";
 
-    private void Close() => DialogService.Close(Message);
+    private string Message => $"{Summary}\nFlag Min: {FlagMin:N2}\nFlag Max: {FlagMax:N2}";
+
+    private void Close() => DialogService.Close((Message, FlagMin, FlagMax));
 }
