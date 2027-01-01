@@ -28,67 +28,26 @@ public partial class HoldingsIndex
     private decimal _averageIndex;
     private string _renameInput = string.Empty;
     protected readonly Queue<(Holding Holding, Flags Flag, bool IsMinimum)> _pendingFlagNotifications = new();
-    protected bool _showingFlagNotifications;
+    protected bool _showingFlagNotificationsInProgress;
 
     protected override async Task OnInitializedAsync()
     {
         await LoadHoldingsAsync();
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+
+    protected async Task ShowFlagNotification()
     {
-        if (_showingFlagNotifications || _pendingFlagNotifications.Count == 0)
+        if (_showingFlagNotificationsInProgress || _pendingFlagNotifications.Count == 0)
             return;
 
-        _showingFlagNotifications = true;
+        _showingFlagNotificationsInProgress = true;
         try
         {
             while (_pendingFlagNotifications.TryDequeue(out var notification))
             {
-                var parameters = new Dictionary<string, object>
-                {
-                    { nameof(FlagNotificationDialog.HoldingName), notification.Holding.Name },
-                    { nameof(FlagNotificationDialog.FlaggedValue), notification.Holding.Index },
-                    { nameof(FlagNotificationDialog.FlagMin), (decimal)notification.Flag.FlagMin },
-                    { nameof(FlagNotificationDialog.FlagMax), (decimal)notification.Flag.FlagMax },
-                    { nameof(FlagNotificationDialog.IsMinimum), notification.IsMinimum },
-                    { nameof(FlagNotificationDialog.Date), DateOnly.FromDateTime(DateTime.Today) },
-                    { nameof(FlagNotificationDialog.RemainingReminderDays), notification.Flag.ReminderDays }
-                };
-
-                var result = await DialogService.OpenAsync<FlagNotificationDialog>(
-                    "Holding Flag Notification",
-                    parameters,
-                    new DialogOptions { Width = "500px", Height = "auto", Resizable = true, Draggable = true });
-
-                if (result is not ValueTuple<string, decimal, decimal> values)
-                    throw new InvalidOperationException("Invalid flag notification result.");
-
-                var flagMin = (float)values.Item2;
-                var flagMax = (float)values.Item3;
-                var today = DateOnly.FromDateTime(DateTime.Today);
-                var isNewReminder = notification.Flag.FlagDate != today;
-                var settingsChanged = notification.Flag.FlagMin != flagMin || notification.Flag.FlagMax != flagMax;
-                if (isNewReminder || settingsChanged)
-                {
-                    if (isNewReminder)
-                    {
-                        notification.Flag.ReminderDays--;
-                        notification.Flag.FlagMessage = values.Item1;
-                    }
-
-                    if (settingsChanged)
-                    {
-                        notification.Flag.FlagMin = flagMin;
-                        notification.Flag.FlagMax = flagMax;
-                        notification.Flag.ReminderDays = notification.Flag.MaxReminderDays;
-                        notification.Flag.FlagMessage = $"Flag settings changed: Min={flagMin}, Max={flagMax}";
-                    }
-
-                    notification.Flag.FlagDate = today;
-                    await ModelService.UpsertFlag(notification.Flag);
+                if (await FlagNotificationHandler.ShowFlagNotification(DialogService, ModelService, notification.Holding, null, notification.Flag, notification.IsMinimum))
                     StateHasChanged();
-                }
             }
         }
         catch (Exception ex)
@@ -104,7 +63,7 @@ public partial class HoldingsIndex
         }
         finally
         {
-            _showingFlagNotifications = false;
+            _showingFlagNotificationsInProgress = false;
         }
     }
 
@@ -180,7 +139,6 @@ public partial class HoldingsIndex
         finally
         {
             _isLoading = false;
-            _loaded = true;
         }
     }
 

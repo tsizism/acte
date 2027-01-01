@@ -467,6 +467,8 @@
 
     private decimal? _flagMinValue = null;
     private decimal? _flagMaxValue = null;
+    private readonly Queue<(Holding Holding, Equity Equity, Flags Flag, bool IsMinimum)> _pendingFlagNotifications = new();
+    private bool _showingFlagNotificationsInProgress;
 
     protected override async Task OnInitializedAsync()
     {
@@ -478,22 +480,78 @@
         {
             _selectedHoldingId = HoldingId.Value;
             await LoadEquitiesAsync();
-            await LoadEquityFlagsAsync();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_showingFlagNotificationsInProgress || _pendingFlagNotifications.Count == 0)
+            return;
+
+        _showingFlagNotificationsInProgress = true;
+        try
+        {
+            while (_pendingFlagNotifications.TryDequeue(out var notification))
+            {
+                if (await FlagNotificationHandler.ShowFlagNotification(DialogService, ModelService, notification.Holding, notification.Equity, notification.Flag, notification.IsMinimum))
+                    StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            _pendingFlagNotifications.Clear();
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = $"Failed to display or update equity flag notifications: {ex.Message}",
+                Duration = 4000
+            });
+        }
+        finally
+        {
+            _showingFlagNotificationsInProgress = false;
         }
     }
 
     private Dictionary<int, Flags> _equityFlags = new();
 
-    private async Task LoadEquityFlagsAsync()
+    private async Task LoadEquityFlagsAsync(Holding holding)
     {
         try
         {
-            var allFlags = await ModelService.GetFlagsForHoldingId(_selectedHoldingId!.Value);
+            var allFlags = await ModelService.GetFlagsForHoldingId(holding.HoldingId);
 
             _equityFlags = allFlags
                 // .Where(f => f.EntityType == FlagEntityType.Equity)
                 .GroupBy(f => f.EntityId)
                 .ToDictionary(g => g.Key, g => g.First());
+
+            foreach (var equity in _equities)
+            {
+                if (!_equityFlags.TryGetValue(equity.EquityId, out var flag) ||
+                    !flag.FlagOn || flag.IsDeleted || flag.ReminderDays <= 0)
+                    continue;
+
+                var resetReminderDays = flag.ReminderDays < flag.MaxReminderDays;
+                if (flag.FlagMin != 0 && equity.CurrentMarketPrice <= (decimal)flag.FlagMin)
+                {
+                    _pendingFlagNotifications.Enqueue((holding, equity, flag, true));
+                    resetReminderDays = false;
+                }
+
+                if (flag.FlagMax != 0 && equity.CurrentMarketPrice >= (decimal)flag.FlagMax)
+                {
+                    _pendingFlagNotifications.Enqueue((holding, equity, flag, false));
+                    resetReminderDays = false;
+                }
+
+                if (resetReminderDays)
+                {
+                    flag.ReminderDays = flag.MaxReminderDays;
+                    await ModelService.UpsertFlag(flag);
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -594,6 +652,8 @@
 
     private async Task LoadEquitiesAsync()
     {
+        _pendingFlagNotifications.Clear();
+        _equityFlags.Clear();
         if (!_selectedHoldingId.HasValue)
         {
             _equities.Clear();
@@ -624,6 +684,7 @@
                 }
 
                 _equities = await FinanceService.FetchEquitiesForHoldingAsync(_selectedHolding);
+                await LoadEquityFlagsAsync(_selectedHolding);
                 _selectedHolding = await FinanceService.FetchHoldingAsync(_selectedHoldingId.Value);
                 _masterHoldingName = _selectedHolding?.HoldingMasterId is int masterId
                     ? (await FinanceService.FetchHoldingAsync(masterId))?.Name
